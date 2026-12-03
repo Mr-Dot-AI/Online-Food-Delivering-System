@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night Spices — Local Food Ordering</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <h1>Night Spices</h1>
+        <p class="subtitle">Local Restaurant Ordering &bull; 5% off on orders of Rs. 500 or more</p>
+      </div>
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-tab="order">Order Food</button>
+        <button type="button" class="nav-btn" data-tab="track">Track &amp; History</button>
+        <button type="button" class="nav-btn" data-tab="admin">Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ORDER FOOD VIEW -->
+    <section id="tab-order" class="tab-panel active">
+      <div class="order-layout">
+        <!-- MENU COLUMN -->
+        <div class="menu-column">
+          <div class="panel-header">
+            <h2>Food Menu</h2>
+            <span id="menu-count" class="muted-text"></span>
+          </div>
+
+          <div class="toolbar">
+            <input
+              type="search"
+              id="search-input"
+              class="input"
+              placeholder="Search dishes or categories..."
+              aria-label="Search food items"
+            >
+            <select id="sort-select" class="input select-input" aria-label="Sort menu by price">
+              <option value="default">Sort: Default</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+          </div>
+
+          <div id="category-bar" class="category-bar" role="group" aria-label="Filter by category"></div>
+
+          <div id="menu-grid" class="menu-grid"></div>
+        </div>
+
+        <!-- CART & CHECKOUT COLUMN -->
+        <aside class="cart-column">
+          <div class="card cart-card">
+            <div class="card-header">
+              <h2>Your Cart <span id="cart-badge" class="badge">0</span></h2>
+              <button type="button" id="clear-cart-btn" class="link-btn hidden">Clear</button>
+            </div>
+
+            <div id="cart-empty" class="empty-state">
+              Your cart is empty. Select dishes from the menu to start ordering.
+            </div>
+
+            <ul id="cart-list" class="cart-list"></ul>
+
+            <div id="bill-box" class="bill-box hidden">
+              <div class="bill-row">
+                <span>Subtotal</span>
+                <span id="bill-subtotal">Rs. 0.00</span>
+              </div>
+              <div class="bill-row">
+                <span>Discount (5% &ge; Rs. 500)</span>
+                <span id="bill-discount">- Rs. 0.00</span>
+              </div>
+              <div class="bill-row">
+                <span>Additional Charge</span>
+                <span>Rs. 0.00</span>
+              </div>
+              <div class="bill-row bill-total">
+                <span>Total</span>
+                <span id="bill-total">Rs. 0.00</span>
+              </div>
+              <p id="discount-hint" class="hint-text"></p>
+            </div>
+
+            <form id="checkout-form" class="checkout-form hidden" novalidate>
+              <h3>Customer Details</h3>
+              <div class="field">
+                <label for="cust-name">Full Name *</label>
+                <input type="text" id="cust-name" class="input" maxlength="59" required placeholder="e.g. Prerna Singh">
+              </div>
+              <div class="field">
+                <label for="cust-phone">Phone Number *</label>
+                <input type="tel" id="cust-phone" class="input" maxlength="19" required placeholder="e.g. 9876543210">
+              </div>
+              <div class="field">
+                <label for="cust-address">Delivery Address *</label>
+                <textarea id="cust-address" class="input" rows="2" maxlength="159" required placeholder="House / Street / Area"></textarea>
+              </div>
+              <div class="field">
+                <label for="cust-email">Email (optional)</label>
+                <input type="email" id="cust-email" class="input" maxlength="79" placeholder="name@example.com">
+              </div>
+              <p id="checkout-error" class="error-text hidden"></p>
+              <button type="submit" class="btn btn-primary btn-block">Review Order</button>
+            </form>
+          </div>
+
+          <div id="receipt-card" class="card receipt-card hidden"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TRACK & HISTORY VIEW -->
+    <section id="tab-track" class="tab-panel">
+      <div class="two-col-grid">
+        <div class="card">
+          <h2>Track Order</h2>
+          <p class="muted-text">Enter your Order ID (starting from 1001) and phone number.</p>
+          <form id="track-form" class="stack-form">
+            <div class="field">
+              <label for="track-id">Order ID</label>
+              <input type="number" id="track-id" class="input" min="1001" required placeholder="e.g. 1001">
+            </div>
+            <div class="field">
+              <label for="track-phone">Phone Number</label>
+              <input type="tel" id="track-phone" class="input" maxlength="19" required placeholder="Phone used for the order">
+            </div>
+            <button type="submit" class="btn btn-primary">Track Order</button>
+          </form>
+          <div id="track-result" class="result-area"></div>
+        </div>
+
+        <div class="card">
+          <h2>Order History</h2>
+          <p class="muted-text">Look up all past orders placed with your phone number.</p>
+          <form id="history-form" class="stack-form">
+            <div class="field">
+              <label for="history-phone">Phone Number</label>
+              <input type="tel" id="history-phone" class="input" maxlength="19" required placeholder="Enter phone number">
+            </div>
+            <button type="submit" class="btn btn-primary">View History</button>
+          </form>
+          <div id="history-result" class="result-area"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="tab-admin" class="tab-panel">
+      <div id="admin-login-box" class="card admin-login-card">
+        <h2>Admin Panel Login</h2>
+        <p class="muted-text">Sign in with your Night Spices admin credentials.</p>
+        <form id="admin-login-form" class="stack-form">
+          <div class="field">
+            <label for="admin-user">Admin Name</label>
+            <input type="text" id="admin-user" class="input" required placeholder="Enter admin name">
+          </div>
+          <div class="field">
+            <label for="admin-pass">Password</label>
+            <input type="password" id="admin-pass" class="input" required placeholder="Enter password">
+          </div>
+          <p id="admin-login-error" class="error-text hidden"></p>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+      </div>
+
+      <div id="admin-dashboard" class="hidden">
+        <div class="card admin-header-card">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p class="muted-text">Logged in as <strong id="admin-name-label"></strong></p>
+          </div>
+          <div class="admin-actions">
+            <button type="button" id="admin-refresh-btn" class="btn btn-secondary">Refresh</button>
+            <button type="button" id="admin-logout-btn" class="btn btn-secondary">Logout</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="sales-report-box"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Manage Food Menu</h3>
+            <button type="button" id="admin-sort-btn" class="btn btn-secondary btn-sm">Sort Menu by Price</button>
+          </div>
+          <form id="add-food-form" class="inline-form">
+            <input type="text" id="new-food-name" class="input" maxlength="59" required placeholder="Food name">
+            <input type="text" id="new-food-cat" class="input" maxlength="39" required placeholder="Category">
+            <input type="number" id="new-food-price" class="input" min="0" step="0.01" required placeholder="Price (Rs.)">
+            <button type="submit" class="btn btn-primary">Add Item</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price (Rs.)</th>
+                  <th>Availability</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-menu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>All Orders</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total (Rs.)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Customers</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Address</th>
+                  <th>Email</th>
+                </tr>
+              </thead>
+              <tbody id="admin-customers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ORDER REVIEW MODAL -->
+  <div id="review-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="review-modal-title">Review Your Order</h2>
+        <button type="button" id="close-modal-btn" class="link-btn">Close</button>
+      </div>
+      <div id="review-modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="edit-order-btn" class="btn btn-secondary">Back to Edit</button>
+        <button type="button" id="confirm-order-btn" class="btn btn-primary">Confirm &amp; Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

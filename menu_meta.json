@@ -1,0 +1,49 @@
+{
+  "byName": {
+    "Veg Burger": {
+      "description": "Crispy herb-spiced veggie patty with fresh lettuce, tomato, and house burger sauce in a toasted bun.",
+      "image": "/static/images/veg-burger.svg"
+    },
+    "Chicken Burger": {
+      "description": "Juicy grilled chicken fillet layered with crunchy slaw, melted cheese, and smoky mayo.",
+      "image": "/static/images/chicken-burger.svg"
+    },
+    "Margherita Pizza": {
+      "description": "Hand-stretched crust baked with tangy tomato sauce, mozzarella cheese, and fresh basil.",
+      "image": "/static/images/margherita-pizza.svg"
+    },
+    "Chicken Pizza": {
+      "description": "Oven-baked pizza loaded with spiced roast chicken, bell peppers, onions, and mozzarella.",
+      "image": "/static/images/chicken-pizza.svg"
+    },
+    "Veg Fried Rice": {
+      "description": "Wok-tossed basmati rice with crisp seasonal vegetables, spring onions, and light soy.",
+      "image": "/static/images/veg-fried-rice.svg"
+    },
+    "Chicken Noodles": {
+      "description": "Stir-fried noodles tossed with tender chicken strips, crunchy cabbage, and garlic chili sauce.",
+      "image": "/static/images/chicken-noodles.svg"
+    },
+    "Paneer Roll": {
+      "description": "Warm flaky paratha wrapped around spiced tandoori paneer cubes, onions, and mint chutney.",
+      "image": "/static/images/paneer-roll.svg"
+    },
+    "Cold Coffee": {
+      "description": "Chilled creamy espresso blend lightly sweetened and topped with velvety foam.",
+      "image": "/static/images/cold-coffee.svg"
+    },
+    "Chicken Biriyani": {
+      "description": "Fragrant slow-cooked basmati rice layered with marinated chicken, saffron, and whole spices.",
+      "image": "/static/images/chicken-biriyani.svg"
+    }
+  },
+  "byCategory": {
+    "Fast Food": "/static/images/veg-burger.svg",
+    "Pizza": "/static/images/margherita-pizza.svg",
+    "Chinese": "/static/images/veg-fried-rice.svg",
+    "Rolls": "/static/images/paneer-roll.svg",
+    "Beverages": "/static/images/cold-coffee.svg",
+    "Rice": "/static/images/chicken-biriyani.svg"
+  },
+  "defaultImage": "/static/images/default-dish.svg"
+}

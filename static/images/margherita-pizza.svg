@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#fef2f2"/>
+  <circle cx="160" cy="100" r="74" fill="#d97706"/>
+  <circle cx="160" cy="100" r="62" fill="#dc2626"/>
+  <circle cx="160" cy="100" r="56" fill="#fde047"/>
+  <line x1="160" y1="26" x2="160" y2="174" stroke="#b45309" stroke-width="2" opacity="0.35"/>
+  <line x1="86" y1="100" x2="234" y2="100" stroke="#b45309" stroke-width="2" opacity="0.35"/>
+  <line x1="108" y1="48" x2="212" y2="152" stroke="#b45309" stroke-width="2" opacity="0.35"/>
+  <line x1="212" y1="48" x2="108" y2="152" stroke="#b45309" stroke-width="2" opacity="0.35"/>
+  <ellipse cx="136" cy="76" rx="12" ry="7" fill="#16a34a" transform="rotate(-25 136 76)"/>
+  <ellipse cx="188" cy="82" rx="11" ry="7" fill="#16a34a" transform="rotate(20 188 82)"/>
+  <ellipse cx="142" cy="126" rx="12" ry="7" fill="#16a34a" transform="rotate(30 142 126)"/>
+  <ellipse cx="184" cy="124" rx="11" ry="7" fill="#16a34a" transform="rotate(-20 184 124)"/>
+  <circle cx="160" cy="100" r="9" fill="#fef9c3"/>
+  <circle cx="130" cy="102" r="7" fill="#fef9c3"/>
+  <circle cx="186" cy="103" r="8" fill="#fef9c3"/>
+</svg>
