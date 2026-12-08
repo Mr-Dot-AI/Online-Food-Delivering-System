@@ -1,3 +1,6 @@
 .DS_Store
 __pycache__/
 *.pyc
+*.exe
+Night_Spice
+night_spice_bridge

@@ -10,6 +10,7 @@ import socket
 import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import urllib.request
 import webbrowser
@@ -20,9 +21,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INSTANCE_ID = hashlib.sha256(os.path.realpath(BASE_DIR).encode("utf-8")).hexdigest()[:12]
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 META_FILE = os.path.join(BASE_DIR, "menu_meta.json")
-BRIDGE_NAME = "night_spice_bridge.exe" if os.name == "nt" else "night_spice_bridge"
-BRIDGE_EXE = os.path.join(BASE_DIR, BRIDGE_NAME)
+BRIDGE_NAME = f"night_spice_bridge_{INSTANCE_ID}.exe" if os.name == "nt" else f"night_spice_bridge_{INSTANCE_ID}"
+BRIDGE_EXE = os.path.join(tempfile.gettempdir(), BRIDGE_NAME)
 BRIDGE_SOURCE = os.path.join(BASE_DIR, "c_bridge.c")
+CORE_SOURCE = os.path.join(BASE_DIR, "Night_Spice.c")
 
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8000"))
@@ -119,8 +121,12 @@ def compile_bridge():
 
 def ensure_bridge():
     if os.path.isfile(BRIDGE_EXE):
-        ensure_executable(BRIDGE_EXE)
-        return True, ""
+        src_mtime = max(
+            os.path.getmtime(p) for p in (BRIDGE_SOURCE, CORE_SOURCE) if os.path.isfile(p)
+        )
+        if os.path.getmtime(BRIDGE_EXE) >= src_mtime:
+            ensure_executable(BRIDGE_EXE)
+            return True, ""
     return compile_bridge()
 
 
@@ -471,6 +477,21 @@ class NightSpicesServer(ThreadingHTTPServer):
 
 
 def main():
+    if "--cli" in sys.argv[1:]:
+        ok, err_msg = ensure_bridge()
+        if not ok:
+            print(err_msg, file=sys.stderr)
+            sys.exit(1)
+        try:
+            res = subprocess.run([BRIDGE_EXE, "--cli"], cwd=BASE_DIR)
+            sys.exit(res.returncode)
+        except OSError as exc:
+            rebuilt, rebuild_err = compile_bridge()
+            if rebuilt:
+                sys.exit(subprocess.run([BRIDGE_EXE, "--cli"], cwd=BASE_DIR).returncode)
+            print(f"Failed to launch C CLI: {exc}. {rebuild_err}", file=sys.stderr)
+            sys.exit(1)
+
     ensure_bridge()
     port_from_env = "PORT" in os.environ
     chosen_port = PORT
